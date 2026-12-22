@@ -1,0 +1,20 @@
+name: "Problem · Проблема · בעיה"
+description: "Something in Strength didn't work · Что-то не сработало · משהו לא עבד"
+title: "Problem: "
+labels: ["problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No personal or health details, please: this page is public. · Без личных данных и сведений о здоровье: страница открытая. · בלי פרטים אישיים או רפואיים: הדף גלוי לכולם.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened? · Что случилось? · מה קרה?"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: "The app's report · Отчёт приложения · הדוח של האפליקציה"
+      render: text
