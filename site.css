@@ -202,6 +202,8 @@ mark{background:#ffd9bd;color:#170a03;border-radius:4px}
 @media(prefers-color-scheme:dark){.black{background:#f3f2f0;color:#15171a}}
 .policy{max-width:780px;padding-block:clamp(28px,5vw,64px) 100px}.policy h1{font-size:clamp(46px,6vw,80px)}.policy h2{font:700 24px/1.25 system-ui,-apple-system,sans-serif;letter-spacing:0;margin:40px 0 10px}[lang=he] .policy h2{font-stretch:100%}
 .policy :is(p,li){color:var(--soft);margin-top:10px}.policy strong{color:var(--ink)}.policy ul{padding-inline-start:20px;list-style:disc}.policy .note{font-size:15px}.policy .black{color:#fff}@media(prefers-color-scheme:dark){.policy .black{color:#15171a}}#support{margin-top:40px}
+.get{display:flex;flex-wrap:wrap;gap:12px 28px}.intro .get{padding-bottom:20px}.get>div:not([data-for]){width:100%}.get p.small{width:100%}.get>div p.small{margin-top:12px}.end .get p.small{margin-top:12px}[data-for][hidden]{display:none!important}
+.help .setup{grid-column:1/-1;grid-template-rows:none}.setup ol{list-style:decimal;padding-inline-start:1.3em;margin-block:14px;display:grid;gap:8px;color:var(--soft)}.setup div{max-width:44em}
 .lost{min-height:100vh;display:grid;align-items:center}.lost .wrap{display:grid;gap:18px;justify-items:center;text-align:center;padding-block:40px}
 .zero{direction:ltr;display:flex;align-items:center;gap:.06em;font:900 clamp(140px,28vw,320px)/.8 var(--num)}.zero i{width:.74em;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 6%,#d9dcdf 6.5% 14%,#2f6fd0 14.5% 34%,#2456a5 35% 60%,#4a86e0 61.5% 68%,#2a63bb 70%)}
 

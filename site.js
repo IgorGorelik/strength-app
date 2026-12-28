@@ -19,6 +19,11 @@
   }
   langs.forEach(a => a.addEventListener('click', () => { keep('site-lang', a.lang); if (location.hash) a.hash = location.hash; }));
 
+  // App Store или APK: на своём устройстве одна кнопка, на прочих компьютерах в конце страницы обе. Планшет Android в Chrome зовёт себя Linux
+  const agent = navigator.userAgent, tablet = /Linux/.test(agent) && navigator.maxTouchPoints > 1 && matchMedia('(hover: none)').matches;
+  const mine = /android/i.test(agent) || tablet ? 'android' : /iPhone|iPad|Macintosh/.test(agent) ? 'apple' : '';
+  if (mine) $$('[data-for]').forEach(x => x.hidden = x.dataset.for !== mine);
+
   const rod = $('#rod');
   if (rod) {
     const SAY = JSON.parse($('#say').textContent), fmt = n => root.lang === 'ru' ? String(n).replace('.', ',') : String(n);
