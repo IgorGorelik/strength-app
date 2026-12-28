@@ -186,9 +186,9 @@ mark{background:#ffd9bd;color:#170a03;border-radius:4px}
 .pts :is(ul,ol) li{position:relative;padding-inline-start:26px;margin-top:6px}
 .pts ul li::before{content:"";position:absolute;inset-inline-start:4px;top:.62em;width:9px;height:9px;border-radius:50%;border:2px solid var(--soft)}
 .pts ol{counter-reset:s}.pts ol li{counter-increment:s;padding-inline-start:34px}.pts ol li::before{content:counter(s) ".";position:absolute;inset-inline-start:4px;font-weight:700;color:var(--ink)}
-.in.pic{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:50px;align-items:start}.in .phone{width:270px}
+.in.pic{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:50px;align-items:start}.in .phone,.in .pad{width:270px}
 .chap .watch{border-radius:26%/21.5%;border:9px solid #2a2e33}
-.strip{display:flex;gap:16px;margin-top:44px;overflow-x:auto;padding-bottom:8px}.strip .phone{flex:0 0 220px}.strip .watch{flex:0 0 200px}
+.strip{display:flex;gap:16px;margin-top:44px;overflow-x:auto;padding-bottom:8px}.strip .phone{flex:0 0 220px}.strip .pad{flex:0 0 270px}.strip .watch{flex:0 0 200px}
 .macs2{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.macs2 a:first-child{grid-column:1/-1}
 .turn{display:flex;justify-content:space-between;gap:20px;margin-top:50px;padding-top:20px;border-top:1px solid var(--line)}.turn a{font-weight:700;font-size:19px;text-decoration:none;padding-block:8px}.turn small{display:block;color:var(--soft);font-weight:500}.turn .nx{text-align:end}
 .js .seek .shelf,.seek :is(.shelf,.read){display:none}
@@ -223,7 +223,7 @@ mark{background:#ffd9bd;color:#170a03;border-radius:4px}
 .warmup .wrap{height:auto;padding-top:var(--gap);gap:36px}.warmup .dev{margin-top:0;max-height:440px;width:min(74%,300px);border-bottom:0;border-radius:36px 36px 0 0}
 .tune .dev{grid-row:auto;order:9;width:min(74%,280px)}.wave{height:90px;gap:2px}.wave i:nth-child(3n){display:none}
 .both{padding-inline-end:8%}.both .phone{width:32%}
-.in.pic{grid-template-columns:minmax(0,1fr);gap:30px}.in .phone{width:min(74%,270px);margin-inline:auto}.in .watch{width:220px;margin-inline:auto}.macs2{grid-template-columns:1fr}
+.in.pic{grid-template-columns:minmax(0,1fr);gap:30px}.in .phone,.in .pad{width:min(74%,270px);margin-inline:auto}.in .watch{width:220px;margin-inline:auto}.macs2{grid-template-columns:1fr}
 .big .dev.mac{border-radius:8px}.tile{min-height:150px}
 }
 @media(max-width:400px){.step output{font-size:54px}.logo{gap:8px;font-size:15px}.pill.wide{white-space:normal;text-align:center;font-size:18px}}
