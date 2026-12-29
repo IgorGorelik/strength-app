@@ -93,7 +93,7 @@ $('#less').onclick=()=>{kg.stepDown();load()};$('#more').onclick=()=>{kg.stepUp(
     const hero = $('.hero'), sill = document.createElement('span');
     const lay = () => { const k = rod.clientHeight / 70, W = rod.clientWidth / k; sill.style.cssText = `left:2px;top:${rod.offsetTop + 31.6 * k}px;width:${(W * (W > 150 ? .38 : .24) - 9) * k - 2}px;height:${6.8 * k}px`; };
     sill.className = 'sill'; hero.append(sill); lay();
-    const party = () => window.Festive?.start({ hero, caps: '.sill', words: 'h1, .lead, .small', page: 'main > .wrap, main > section:not(.hero) > .wrap:not(.stick), .others > *, footer > .wrap', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
+    const party = () => window.Festive?.start({ hero, caps: '.sill', words: 'h1, .lead, .small', page: 'main > .wrap, main > section:not(.hero) > .wrap, .others > *, footer > .wrap', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
     let feast = party();
     if (feast?.holiday) {
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { feast.stop(); feast = party(); say(); });

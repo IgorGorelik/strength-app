@@ -59,7 +59,7 @@ label:has(:focus-visible){outline:3px solid var(--go);outline-offset:3px}
 .hero{position:relative;padding-top:clamp(20px,2.6vw,40px)}
 /* праздники FestiveKit: место для гирлянды, край грифа для снега, выключатель */
 .hero.feast{padding-top:clamp(54px,5.4vw,84px)}.sill{position:absolute;pointer-events:none}
-/* праздник идёт по всей странице (page в site.js): у самих разделов не должно быть position и z-index, их фон закроет снег. Липкий .stick в список page не вносить: набор сделает его relative */
+/* праздник идёт по всей странице (page в site.js): у самих разделов не должно быть position и z-index, их фон закроет снег. */
 .fest[aria-checked=true]{color:var(--go)}#menu .fest{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:11px 18px;border:0;background:none;font-weight:600;text-align:start;color:inherit}
 #menu .fest::after{content:"";width:11px;height:11px;border-radius:50%;border:2px solid var(--go)}#menu .fest[aria-checked=true]::after{background:var(--go)}
 .intro{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end}
@@ -81,7 +81,7 @@ html:not(.js) .load{display:none}
 .live .lift li:not(.on){opacity:.55}.live .lift li.on{color:var(--ink)}
 #fig{display:block;width:min(100%,82vh);aspect-ratio:1;margin-inline:auto}
 html:not(.js) #fig{background:url(f/16.webp) center/contain no-repeat}
-.live .lift{height:360vh}.live .stick{position:sticky;z-index:1;top:68px;min-height:calc(100vh - 68px);padding-block:20px}
+.live .lift{height:360vh}.live .stick{position:sticky;top:68px;min-height:calc(100vh - 68px);padding-block:20px}
 
 /* устройства */
 .dev{overflow:hidden;background:#000}

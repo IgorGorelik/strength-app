@@ -1,4 +1,4 @@
-/* FestiveKit for the web, version 0.1.128. Built by web/build.py from web/src/festive.js; do not edit this copy.
+/* FestiveKit for the web, version 0.1.129. Built by web/build.py from web/src/festive.js; do not edit this copy.
    const f = Festive.start({ language: 'ru', hero, garland: true, caps: '.spine' }); — see web/README.md. */
 globalThis.Festive = (() => {
 'use strict';
@@ -106,14 +106,17 @@ const TWO = /^tap_(flake|crumb|puff|splat|lights|sparks)/;
 const KEY = 'festive';
 const kept = v => { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch { return null; } };
 const NOTHING = { holiday: null, event: null, level: 0, name: '', label: '', greeting: '', on: false, set() {}, toggle() {}, tap() {}, stop() {} };
-function start({ language, hero, garland = true, caps, words = 'h1, h2, p', region, date, holiday, dark, page, base = HERE + 'img/' } = {}, layer) {
+let above = null;
+function start({ language, hero, garland = true, caps, words = 'h1, h2, p', region, date, holiday, dark, page, over = true, base = HERE + 'img/' } = {}, layer) {
 const lang = language || document.documentElement.lang || 'en', now = date ?? new Date();
 let found = null;
 if (holiday) {
 const e = D.events.find(e => e.id === holiday || e.package === holiday);
 if (e) found = { id: e.id, package: e.package, level: 2, suffix: e.strings ?? '' };
 } else found = resolve({ when: wall(now), lang, region: region ?? country(lang), dst: summer(now) }).events[0];
-if (!hero || !found) return NOTHING;
+if (!(hero || page) || !found) return NOTHING;
+const bare = !hero;
+hero ??= document.createElement('div');
 const pkg = found.package, theme = THEMES[found.id === 'new-year-he' ? 'noWinter' : pkg], { kind } = theme, titles = D.packages[pkg];
 const night = dark ?? (() => {
 const c = getComputedStyle(hero).backgroundColor.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/);
@@ -452,7 +455,7 @@ if (alive) return;
 alive = true;
 if (getComputedStyle(hero).position === 'static') dress(hero, { position: 'relative' });
 dress(hero, { isolation: 'isolate', touchAction: 'manipulation' });
-back = sheet(-1); front = sheet(3, layer?.over); W = H = 0;
+back = sheet(-1); front = sheet(over ? 3 : -1, layer?.pane); W = H = 0;
 if (!layer) { hero.addEventListener('pointerdown', down, { passive: true }); hero.addEventListener('pointerup', up, { passive: true }); }
 document.addEventListener('visibilitychange', run); calmer.addEventListener('change', run);
 sizes.observe(hero); sight.observe(hero); fit();
@@ -479,7 +482,7 @@ e.setAttribute('aria-hidden', 'true');
 e.style.cssText = `position:fixed;inset:0 0 auto;height:100vh;height:100lvh;pointer-events:none;z-index:${z}`;
 return e;
 };
-const fall = pane(0), over = pane(5), dusk = matchMedia('(prefers-color-scheme: dark)'), was = undo;
+const fall = pane(0), top = over ? pane(5) : fall, dusk = matchMedia('(prefers-color-scheme: dark)'), was = undo;
 let inner, from = null, cut = null;
 const covered = () => {
 const b = Math.max(0, Math.round(hero.getBoundingClientRect().bottom));
@@ -493,9 +496,9 @@ if (c && +(c[4] ?? 1) > .5) return c[1] * .3 + c[2] * .59 + c[3] * .11 < 128;
 }
 return dusk.matches;
 };
-const lay = () => { inner?.stop(); inner = start({ language: lang, hero: fall, garland: false, holiday: found.id, dark: ground(), base }, { over, covered }); };
-const calm = () => { fall.style.display = over.style.display = calmer.matches ? 'none' : ''; };
-const hush = () => { fall.style.display = over.style.display = 'none'; };
+const lay = () => { inner?.stop(); inner = start({ language: lang, hero: fall, garland: false, holiday: found.id, dark: ground(), over, base }, { pane: top, covered }); };
+const calm = () => { fall.style.display = top.style.display = calmer.matches ? 'none' : ''; };
+const hush = () => { fall.style.display = top.style.display = 'none'; };
 const pressed = e => { from = e.isPrimary && !e.button && !hero.contains(e.target) && !e.target.closest?.('header') ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; };
 const left = e => {
 if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= 10 && e.timeStamp - from.t <= 500) inner.tap(e.clientX, e.clientY);
@@ -503,18 +506,21 @@ from = null;
 };
 const ties = [[dusk, 'change', lay], [calmer, 'change', calm], [window, 'beforeprint', hush], [window, 'afterprint', calm], [document, 'pointerdown', pressed], [document, 'pointerup', left]];
 undo = [];
+if (!above) {
+above = new CSSStyleSheet(); above.replaceSync(':where([data-festive-above]){position:relative;z-index:1}');
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, above];
+}
 for (const e of typeof page === 'string' ? document.querySelectorAll(page) : page) if (!hero.contains(e)) {
-const c = getComputedStyle(e);
-if (c.position === 'static') dress(e, { position: 'relative' });
-if (c.zIndex === 'auto') dress(e, { zIndex: 1 });
+e.toggleAttribute('data-festive-above', true); undo.push(() => e.removeAttribute('data-festive-above'));
 }
 dress(document.body, { touchAction: 'manipulation' });
 const mine = undo; undo = was;
-document.body.prepend(fall, over); calm(); lay();
+document.body.prepend(...new Set([fall, top])); calm(); lay();
 for (const [e, n, f] of ties) e.addEventListener(n, f, { passive: true });
 return {
 set: v => inner.set(v),
-stop() { inner.stop(); for (const [e, n, f] of ties) e.removeEventListener(n, f); for (const f of mine.reverse()) f(); fall.remove(); over.remove(); },
+stop() { inner.stop(); for (const [e, n, f] of ties) e.removeEventListener(n, f); for (const f of mine.reverse()) f(); fall.remove(); top.remove(); },
+tap: (...a) => inner.tap(...a),
 };
 };
 if (on) show();
@@ -527,9 +533,9 @@ greeting: (found.suffix && text(titles['title' + found.suffix] ?? {}, lang)) || 
 get on() { return on; },
 set(v) { on = !!v; kept(on ? '1' : '0'); on ? show() : hide(); rest?.set(on); },
 toggle() { this.set(!on); return on; },
-tap,
+tap: bare ? (...a) => rest?.tap(...a) : tap,
 stop() { hide(); rest?.stop(); rest = null; },
 };
 }
-return { version: '0.1.128', start, resolve, country, answers: ANSWERS };
+return { version: '0.1.129', start, resolve, country, answers: ANSWERS };
 })();
