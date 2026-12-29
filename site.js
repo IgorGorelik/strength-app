@@ -93,24 +93,14 @@ $('#less').onclick=()=>{kg.stepDown();load()};$('#more').onclick=()=>{kg.stepUp(
     const hero = $('.hero'), sill = document.createElement('span');
     const lay = () => { const k = rod.clientHeight / 70, W = rod.clientWidth / k; sill.style.cssText = `left:2px;top:${rod.offsetTop + 31.6 * k}px;width:${(W * (W > 150 ? .38 : .24) - 9) * k - 2}px;height:${6.8 * k}px`; };
     sill.className = 'sill'; hero.append(sill); lay();
-    const party = () => window.Festive?.start({ hero, caps: '.sill', words: 'h1, .lead, .small', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
+    const party = () => window.Festive?.start({ hero, caps: '.sill', words: 'h1, .lead, .small', page: 'main > .wrap, main > section:not(.hero) > .wrap:not(.stick), .others > *, footer > .wrap', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
     let feast = party();
     if (feast?.holiday) {
-      // Набор живёт только на первом экране, поэтому у остальной страницы свой неподвижный слой: падающее — за текстом, ответ на нажатие — поверх
-      const fall = document.createElement('div'), over = document.createElement('div'), dusk = matchMedia('(prefers-color-scheme: dark)');
-      fall.className = 'fall'; over.className = 'fall over'; $('main').before(fall, over);
-      let rest, from;
-      const lift = () => rest.on && over.append(fall.lastChild);
-      const cover = () => { rest?.stop(); over.replaceChildren(); rest = Festive.start({ hero: fall, dark: dusk.matches, garland: false, holiday: feast.holiday }); lift(); };
-      cover(); dusk.addEventListener('change', () => { feast.stop(); feast = party(); cover(); say(); });
-      document.addEventListener('pointerdown', e => { from = e.isPrimary && !e.button && !e.target.closest('.hero, .head, [popover]') ? e : null; }, { passive: true });
-      document.addEventListener('pointerup', e => {
-        if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 10 && e.timeStamp - from.timeStamp < 500) rest.tap(e.clientX, e.clientY);
-        from = null;
-      }, { passive: true });
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { feast.stop(); feast = party(); say(); });
+      $$('[popover]').forEach(m => m.addEventListener('pointerdown', e => e.stopPropagation())); // меню — не фон, снегом не отвечает
       const icon = document.createElement('button'), row = document.createElement('button');
-      const say = () => { hero.classList.toggle('feast', feast.on); root.classList.toggle('party', feast.on); lay(); [icon, row].forEach(b => b.setAttribute('aria-checked', feast.on)); };
-      for (const b of [icon, row]) { b.type = 'button'; b.setAttribute('role', 'switch'); b.onclick = () => { feast.toggle(); rest.set(feast.on); lift(); say(); }; }
+      const say = () => { hero.classList.toggle('feast', feast.on); lay(); [icon, row].forEach(b => b.setAttribute('aria-checked', feast.on)); };
+      for (const b of [icon, row]) { b.type = 'button'; b.setAttribute('role', 'switch'); b.onclick = () => { feast.toggle(); say(); }; }
       icon.className = 'ghost fest'; icon.title = feast.label; icon.setAttribute('aria-label', feast.label);
       icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM18.5 15.5v5M16 18h5"/></svg>';
       row.className = 'fest'; row.textContent = feast.label;

@@ -1,4 +1,4 @@
-/* FestiveKit for the web, version 0.1.127. Built by web/build.py from web/src/festive.js; do not edit this copy.
+/* FestiveKit for the web, version 0.1.128. Built by web/build.py from web/src/festive.js; do not edit this copy.
    const f = Festive.start({ language: 'ru', hero, garland: true, caps: '.spine' }); — see web/README.md. */
 globalThis.Festive = (() => {
 'use strict';
@@ -106,7 +106,7 @@ const TWO = /^tap_(flake|crumb|puff|splat|lights|sparks)/;
 const KEY = 'festive';
 const kept = v => { try { if (v === undefined) return localStorage.getItem(KEY); localStorage.setItem(KEY, v); } catch { return null; } };
 const NOTHING = { holiday: null, event: null, level: 0, name: '', label: '', greeting: '', on: false, set() {}, toggle() {}, tap() {}, stop() {} };
-function start({ language, hero, garland = true, caps, words = 'h1, h2, p', region, date, holiday, dark, base = HERE + 'img/' } = {}) {
+function start({ language, hero, garland = true, caps, words = 'h1, h2, p', region, date, holiday, dark, page, base = HERE + 'img/' } = {}, layer) {
 const lang = language || document.documentElement.lang || 'en', now = date ?? new Date();
 let found = null;
 if (holiday) {
@@ -129,11 +129,11 @@ i.src = base + n + (TWO.test(n) || n.startsWith('garland') ? (night ? '_dark' : 
 return i;
 };
 let on = kept() !== '0', alive = false, seen = true, raf = 0, last = 0, t = 0, W = 0, H = 0, back, front, capped = [], undo = [];
-const sheet = z => {
+const sheet = (z, host = hero) => {
 const c = document.createElement('canvas');
 c.setAttribute('aria-hidden', 'true');
 c.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:${z}`;
-hero.append(c);
+host.append(c);
 return c.getContext('2d');
 };
 const dress = (e, o) => { for (const [k, v] of Object.entries(o)) { const was = e.style[k]; e.style[k] = v; undo.push(() => { e.style[k] = was; }); } };
@@ -417,6 +417,7 @@ const still = () => { if (alive && W) paint(0); };
 const frame = ms => {
 raf = requestAnimationFrame(frame);
 if (ms - last < 15) return;
+if (layer?.covered() && !bits.length && !splats.length && !later.length && !storm) { last = ms; return; }
 const dt = Math.min(.05, (ms - last) / 1000); last = ms; t += dt;
 const was = drift;
 step(dt); paint(dt);
@@ -451,8 +452,8 @@ if (alive) return;
 alive = true;
 if (getComputedStyle(hero).position === 'static') dress(hero, { position: 'relative' });
 dress(hero, { isolation: 'isolate', touchAction: 'manipulation' });
-back = sheet(-1); front = sheet(3); W = H = 0;
-hero.addEventListener('pointerdown', down, { passive: true }); hero.addEventListener('pointerup', up, { passive: true });
+back = sheet(-1); front = sheet(3, layer?.over); W = H = 0;
+if (!layer) { hero.addEventListener('pointerdown', down, { passive: true }); hero.addEventListener('pointerup', up, { passive: true }); }
 document.addEventListener('visibilitychange', run); calmer.addEventListener('change', run);
 sizes.observe(hero); sight.observe(hero); fit();
 document.fonts?.ready.then(() => { if (alive) { measure(); if (calmer.matches) still(); } });
@@ -470,18 +471,65 @@ for (const c of [back.canvas, front.canvas, ...capped]) c.remove();
 for (const f of undo.reverse()) f();
 capped = []; undo = []; bits = []; splats = []; later = []; drifting = []; storm = 0; row = 0; drift = 0;
 };
+let rest = null;
+const spread = () => {
+const pane = z => {
+const e = document.createElement('div');
+e.setAttribute('aria-hidden', 'true');
+e.style.cssText = `position:fixed;inset:0 0 auto;height:100vh;height:100lvh;pointer-events:none;z-index:${z}`;
+return e;
+};
+const fall = pane(0), over = pane(5), dusk = matchMedia('(prefers-color-scheme: dark)'), was = undo;
+let inner, from = null, cut = null;
+const covered = () => {
+const b = Math.max(0, Math.round(hero.getBoundingClientRect().bottom));
+if (b !== cut) fall.style.clipPath = (cut = b) ? `inset(${b}px 0 0)` : '';
+return b >= innerHeight;
+};
+const ground = () => {
+for (const e of [document.body, document.documentElement]) {
+const c = getComputedStyle(e).backgroundColor.match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/);
+if (c && +(c[4] ?? 1) > .5) return c[1] * .3 + c[2] * .59 + c[3] * .11 < 128;
+}
+return dusk.matches;
+};
+const lay = () => { inner?.stop(); inner = start({ language: lang, hero: fall, garland: false, holiday: found.id, dark: ground(), base }, { over, covered }); };
+const calm = () => { fall.style.display = over.style.display = calmer.matches ? 'none' : ''; };
+const hush = () => { fall.style.display = over.style.display = 'none'; };
+const pressed = e => { from = e.isPrimary && !e.button && !hero.contains(e.target) && !e.target.closest?.('header') ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; };
+const left = e => {
+if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= 10 && e.timeStamp - from.t <= 500) inner.tap(e.clientX, e.clientY);
+from = null;
+};
+const ties = [[dusk, 'change', lay], [calmer, 'change', calm], [window, 'beforeprint', hush], [window, 'afterprint', calm], [document, 'pointerdown', pressed], [document, 'pointerup', left]];
+undo = [];
+for (const e of typeof page === 'string' ? document.querySelectorAll(page) : page) if (!hero.contains(e)) {
+const c = getComputedStyle(e);
+if (c.position === 'static') dress(e, { position: 'relative' });
+if (c.zIndex === 'auto') dress(e, { zIndex: 1 });
+}
+dress(document.body, { touchAction: 'manipulation' });
+const mine = undo; undo = was;
+document.body.prepend(fall, over); calm(); lay();
+for (const [e, n, f] of ties) e.addEventListener(n, f, { passive: true });
+return {
+set: v => inner.set(v),
+stop() { inner.stop(); for (const [e, n, f] of ties) e.removeEventListener(n, f); for (const f of mine.reverse()) f(); fall.remove(); over.remove(); },
+};
+};
 if (on) show();
+if (page) rest = spread();
 return {
 holiday: pkg, event: found.id, level: found.level,
 name: theme.word ? text(D.falling[theme.word], lang) ?? D.falling[theme.word].en : text(D.holidays, lang) ?? D.holidays.en,
 label: text(D.holidays, lang) ?? D.holidays.en,
 greeting: (found.suffix && text(titles['title' + found.suffix] ?? {}, lang)) || (text(titles.title, lang) ?? titles.title.en),
 get on() { return on; },
-set(v) { on = !!v; kept(on ? '1' : '0'); on ? show() : hide(); },
+set(v) { on = !!v; kept(on ? '1' : '0'); on ? show() : hide(); rest?.set(on); },
 toggle() { this.set(!on); return on; },
 tap,
-stop: hide,
+stop() { hide(); rest?.stop(); rest = null; },
 };
 }
-return { version: '0.1.127', start, resolve, country, answers: ANSWERS };
+return { version: '0.1.128', start, resolve, country, answers: ANSWERS };
 })();
