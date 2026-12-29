@@ -59,6 +59,10 @@ label:has(:focus-visible){outline:3px solid var(--go);outline-offset:3px}
 .hero{position:relative;padding-top:clamp(20px,2.6vw,40px)}
 /* праздники FestiveKit: место для гирлянды, край грифа для снега, выключатель */
 .hero.feast{padding-top:clamp(54px,5.4vw,84px)}.sill{position:absolute;pointer-events:none}
+/* слой на всю страницу: над фоном разделов и под их содержимым; у самих разделов не должно быть position и z-index */
+.fall{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:0;pointer-events:none}.fall.over{z-index:5}
+.party main{touch-action:manipulation}.party .hero{background:var(--bg)}.party :is(.suggest,main>.wrap,main>section:not(.hero)>.wrap:not(.stick),.others>*,footer>.wrap){position:relative;z-index:1}.party .stick{z-index:1}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}@media print{.fall{display:none}}
 .fest[aria-checked=true]{color:var(--go)}#menu .fest{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:11px 18px;border:0;background:none;font-weight:600;text-align:start;color:inherit}
 #menu .fest::after{content:"";width:11px;height:11px;border-radius:50%;border:2px solid var(--go)}#menu .fest[aria-checked=true]::after{background:var(--go)}
 .intro{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end}
