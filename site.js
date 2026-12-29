@@ -19,6 +19,9 @@
   }
   langs.forEach(a => a.addEventListener('click', () => { keep('site-lang', a.lang); if (location.hash) a.hash = location.hash; }));
 
+  // Пункт меню, который ведёт вниз этой же страницы, меню закрывает
+  $$('#menu a[href^="#"]').forEach(a => a.addEventListener('click', () => a.closest('[popover]').hidePopover()));
+
   // App Store или APK: на своём устройстве одна кнопка, на прочих компьютерах в конце страницы обе. Планшет Android в Chrome зовёт себя Linux
   const agent = navigator.userAgent, tablet = /Linux/.test(agent) && navigator.maxTouchPoints > 1 && matchMedia('(hover: none)').matches;
   const mine = /android/i.test(agent) || tablet ? 'android' : /iPhone|iPad|Macintosh/.test(agent) ? 'apple' : '';
@@ -86,6 +89,22 @@ $('#less').onclick=()=>{kg.stepDown();load()};$('#more').onclick=()=>{kg.stepUp(
     const sizes = new ResizeObserver(() => requestAnimationFrame(draw)); sizes.observe(rod); load(true);
     document.fonts?.ready.then(() => requestAnimationFrame(draw));
 
+    // Праздники языка и страны посетителя (FestiveKit). В обычный день ничего нет. Посмотреть любой: ?holiday=hanukkah
+    const hero = $('.hero'), sill = document.createElement('span');
+    const lay = () => { const k = rod.clientHeight / 70, W = rod.clientWidth / k; sill.style.cssText = `left:2px;top:${rod.offsetTop + 31.6 * k}px;width:${(W * (W > 150 ? .38 : .24) - 9) * k - 2}px;height:${6.8 * k}px`; };
+    sill.className = 'sill'; hero.append(sill); lay();
+    const feast = window.Festive?.start({ hero, caps: '.sill', words: 'h1, .lead, .small', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
+    if (feast?.holiday) {
+      const icon = document.createElement('button'), row = document.createElement('button');
+      const say = () => { hero.classList.toggle('feast', feast.on); lay(); [icon, row].forEach(b => b.setAttribute('aria-checked', feast.on)); };
+      for (const b of [icon, row]) { b.type = 'button'; b.setAttribute('role', 'switch'); b.onclick = () => { feast.toggle(); say(); }; }
+      icon.className = 'ghost fest'; icon.title = feast.label; icon.setAttribute('aria-label', feast.label);
+      icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM18.5 15.5v5M16 18h5"/></svg>';
+      row.className = 'fest'; row.textContent = feast.label;
+      $('.head .ghost').before(icon); $('#menu').append(row); say();
+      new ResizeObserver(lay).observe(rod);
+    }
+
     // Фигура: прокрутка ведёт румынскую тягу. Без движения — все шаги списком и нижняя точка
     const N = 26, frames = [], fig = $('#fig'), g = fig.getContext('2d'), steps = $$('.lift li'), lift = $('.lift');
     const base = new URL('.', $('script[src$="site.js"]').src);
@@ -126,8 +145,8 @@ $('#less').onclick=()=>{kg.stepDown();load()};$('#more').onclick=()=>{kg.stepUp(
     };
     const go = () => {
       const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))), c = x && x.closest('.chap');
-      clear(); open(c || null);
-      c && c !== x ? x.scrollIntoView({ behavior: 'instant', block: 'center' }) : c ? scrollTo({ top: $('.gd').offsetTop - 80, behavior: 'instant' }) : scrollTo({ top: 0, behavior: 'instant' });
+      clear(); open(c || x && chaps.find(k => k.classList.contains('on')) || null); // полка внизу страницы открытую главу не закрывает
+      c && c !== x ? x.scrollIntoView({ behavior: 'instant', block: 'center' }) : c ? scrollTo({ top: $('.gd').offsetTop - 80, behavior: 'instant' }) : x ? x.scrollIntoView() : scrollTo({ top: 0, behavior: 'instant' });
     };
     const points = chaps.flatMap(c => $$('.pts section', c).map(s => ({ id: s.id, dev: c.dataset.d, where: $('h2', c).textContent, head: $('h3', s).textContent, body: [...s.children].slice(1).flatMap(x => x.children.length && /^[UO]L$/.test(x.tagName) ? [...x.children] : [x]).map(x => x.textContent).join(' ') })));
     points.forEach(p => p.low = low(`${p.where} ${p.head} ${p.body}`));
